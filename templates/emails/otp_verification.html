@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #F8F9FA;
+            margin: 0;
+            padding: 0;
+            color: #2B2D42;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        .header {
+            background: linear-gradient(135deg, #7FD1B9 0%, #6C9BCF 100%);
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            color: white;
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: -0.5px;
+        }
+        .content {
+            padding: 40px;
+            text-align: center;
+        }
+        .content p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #4A4E69;
+            margin-bottom: 30px;
+        }
+        .otp-box {
+            background: #F1F5F9;
+            border-radius: 16px;
+            padding: 24px;
+            display: inline-block;
+            margin-bottom: 30px;
+        }
+        .otp-code {
+            font-size: 42px;
+            font-weight: 800;
+            letter-spacing: 12px;
+            color: #2B2D42;
+            margin: 0;
+            padding-left: 12px;
+        }
+        .footer {
+            padding: 30px;
+            text-align: center;
+            font-size: 13px;
+            color: #94A3B8;
+            border-top: 1px solid #F1F5F9;
+        }
+        .expiry {
+            color: #E63946;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>SERA</h1>
+        </div>
+        <div class="content">
+            <h2>Your verification code</h2>
+            <p>{% if intro_message %}{{ intro_message }}{% else %}Hello! Use the code below to verify your email address and complete your registration.{% endif %}</p>
+            
+            <div class="otp-box">
+                <h1 class="otp-code">{{ otp_code }}</h1>
+            </div>
+            
+            <p class="expiry">This code will expire in 10 minutes.</p>
+            
+            <p>If you didn't request this code, you can safely ignore this email.</p>
+        </div>
+        <div class="footer">
+            &copy; 2026 SERA. Your safe space to feel.
+        </div>
+    </div>
+</body>
+</html>

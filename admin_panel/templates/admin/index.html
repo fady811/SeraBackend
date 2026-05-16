@@ -1,0 +1,225 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static admin_stats %}
+
+{% block content %}
+{% get_admin_stats as stats %}
+
+<style>
+    .small-box {
+        border-radius: 15px;
+        position: relative;
+        display: block;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        overflow: hidden;
+        background: #343a40;
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: 20px;
+        transition: transform 0.3s ease;
+    }
+    .small-box:hover {
+        transform: translateY(-5px);
+    }
+    .small-box .inner h3 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0 0 10px 0;
+        white-space: nowrap;
+        padding: 0;
+        color: #7FD1B9;
+    }
+    .small-box .inner p {
+        font-size: 1rem;
+        color: rgba(255,255,255,0.7);
+        margin-bottom: 0;
+    }
+    .small-box .icon {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        z-index: 0;
+        font-size: 40px;
+        color: rgba(255,255,255,0.1);
+    }
+    .card {
+        background: #343a40 !important;
+        border: 1px solid rgba(255,255,255,0.1) !important;
+        border-radius: 15px !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+        margin-bottom: 30px;
+    }
+    .card-header {
+        border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+        padding: 15px 20px !important;
+    }
+    .card-title {
+        font-weight: 600 !important;
+        color: #F8F9FA !important;
+    }
+</style>
+
+<div class="container-fluid pt-4">
+    <div class="row">
+        <!-- Stats Column -->
+        <div class="col-md-3">
+            <div class="small-box">
+                <div class="inner">
+                    <h3>{{ stats.total_users }}</h3>
+                    <p>Total Registered Users</p>
+                </div>
+                <div class="icon">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+            </div>
+            <div class="small-box">
+                <div class="inner">
+                    <h3>{{ stats.total_sessions }}</h3>
+                    <p>Chat Sessions</p>
+                </div>
+                <div class="icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+            </div>
+            <div class="small-box">
+                <div class="inner">
+                    <h3>{{ stats.total_messages }}</h3>
+                    <p>Total Messages</p>
+                </div>
+                <div class="icon">
+                    <i class="fas fa-comment-dots"></i>
+                </div>
+            </div>
+            <div class="small-box">
+                <div class="inner">
+                    <h3>{{ stats.total_mood_logs }}</h3>
+                    <p>Mood Logs</p>
+                </div>
+                <div class="icon">
+                    <i class="fas fa-smile"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Column -->
+        <div class="col-md-9">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-chart-line mr-2"></i> User Growth & Activity</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="combinedChart" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-crown mr-2"></i> User Distribution</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="premiumChart" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-history mr-2"></i> Recent System Activity</h3>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-dark table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Metric</th>
+                                        <th>Value</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Premium Users</td>
+                                        <td>{{ stats.premium_users }}</td>
+                                        <td><span class="badge badge-success">Active</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Free Tier Users</td>
+                                        <td>{{ stats.free_users }}</td>
+                                        <td><span class="badge badge-info">Standard</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctxCombined = document.getElementById('combinedChart').getContext('2d');
+        const ctxPremium = document.getElementById('premiumChart').getContext('2d');
+
+        // Combined Growth & Activity Chart
+        new Chart(ctxCombined, {
+            type: 'line',
+            data: {
+                labels: {{ stats.reg_labels_json|safe }},
+                datasets: [{
+                    label: 'New Registrations',
+                    data: {{ stats.reg_counts_json|safe }},
+                    borderColor: '#7FD1B9',
+                    backgroundColor: 'rgba(127, 209, 185, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Chat Activity',
+                    data: {{ stats.chat_counts_json|safe }},
+                    borderColor: '#6C9BCF',
+                    backgroundColor: 'rgba(108, 155, 207, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#F8F9FA' } },
+                    x: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#F8F9FA' } }
+                },
+                plugins: {
+                    legend: { labels: { color: '#F8F9FA' } }
+                }
+            }
+        });
+
+        // Premium vs Free Pie Chart
+        new Chart(ctxPremium, {
+            type: 'doughnut',
+            data: {
+                labels: ['Premium', 'Free'],
+                datasets: [{
+                    data: [{{ stats.premium_users }}, {{ stats.free_users }}],
+                    backgroundColor: ['#FFD700', '#6C757D'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#F8F9FA' } }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}
